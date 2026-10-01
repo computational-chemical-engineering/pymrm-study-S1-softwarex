@@ -3,7 +3,7 @@
 This repository reproduces every figure and every quoted number of the paper
 
 > E.A.J.F. Peters, M. van Sint Annaland, *PyMRM: composing multiphase reactor models from sparse
-> operators* (submitted to SoftwareX).
+> operators* (in preparation for SoftwareX).
 
 It is kept apart from the [PyMRM repository](https://github.com/computational-chemical-engineering/pymrm)
 on purpose: the paper describes one released version, and this notebook is pinned to it, while
