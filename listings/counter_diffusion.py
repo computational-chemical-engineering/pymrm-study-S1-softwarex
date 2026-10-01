@@ -1,4 +1,3 @@
-
 import numpy as np
 from pymrm import (construct_grad, construct_div, generate_grid,
                    NumJac, newton)
