@@ -12,8 +12,8 @@ authors:
     affiliation: "Eindhoven University of Technology"
 license: MIT
 repository-code: "https://github.com/computational-chemical-engineering/pymrm-study-S1-softwarex"
-version: "0.1.0"            # set at the release that Zenodo archives
-date-released: "2026-10-01" # set at that release
+version: "1.0.0"
+date-released: "2026-10-01"
 keywords: [pymrm, multiphase reactor modeling, sparse operators, reproducibility]
 # doi: Zenodo DOI, added after the first archived release
 # preferred-citation: the SoftwareX paper, once it has a DOI
