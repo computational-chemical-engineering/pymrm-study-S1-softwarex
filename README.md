@@ -1,5 +1,7 @@
 # Examples and checks for the PyMRM software paper
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23079497.svg)](https://doi.org/10.5281/zenodo.23079497)
+
 This repository reproduces every figure and every quoted number of the paper
 
 > E.A.J.F. Peters, M. van Sint Annaland, *PyMRM: composing multiphase reactor models from sparse
@@ -28,6 +30,11 @@ PyMRM itself moves on.
 The notebook stops if the installed PyMRM is not the version in `requirements.txt`. Every
 example ends with assertions on its checks (Jacobian against finite differences, backward error,
 observed orders, exact limits), so a successful run is itself a test.
+
+## Citation
+
+Version 1.0.0 is archived on Zenodo: https://doi.org/10.5281/zenodo.23079497. Please cite it
+together with the paper.
 
 ## Licence
 
