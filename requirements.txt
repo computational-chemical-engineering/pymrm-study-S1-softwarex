@@ -1,0 +1,7 @@
+# The paper describes this released version; the notebook refuses any other.
+pymrm==2.5.0
+numpy
+scipy
+matplotlib
+nbconvert
+ipykernel

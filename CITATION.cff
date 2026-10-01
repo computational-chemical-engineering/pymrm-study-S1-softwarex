@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite the paper and this repository."
+title: "Examples and checks for the PyMRM software paper"
+type: software
+authors:
+  - family-names: Peters
+    given-names: "E.A.J.F."
+    orcid: "https://orcid.org/0000-0001-6099-3583"
+    affiliation: "Eindhoven University of Technology"
+  - family-names: van Sint Annaland
+    given-names: "M."
+    affiliation: "Eindhoven University of Technology"
+license: MIT
+repository-code: "https://github.com/computational-chemical-engineering/pymrm-study-S1-softwarex"
+version: "0.1.0"            # set at the release that Zenodo archives
+date-released: "2026-10-01" # set at that release
+keywords: [pymrm, multiphase reactor modeling, sparse operators, reproducibility]
+# doi: Zenodo DOI, added after the first archived release
+# preferred-citation: the SoftwareX paper, once it has a DOI
