@@ -1,5 +1,5 @@
 # The paper describes this released version; the notebook refuses any other.
-pymrm==3.0.0
+pymrm==3.0.1
 numpy
 scipy
 matplotlib
