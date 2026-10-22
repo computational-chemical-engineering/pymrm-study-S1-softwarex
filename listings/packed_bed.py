@@ -2,12 +2,13 @@
 
 Bulk c_b(z) and particles c_p(z, r) are one multi-index field c[i, j, s]: j < n_r are the
 particle cells, j = n_r is the bulk. Each block is built on its own shape and placed into
-the state with update_array_indices, so no index is computed by hand.
+the state with update_array_indices; the bulk takes the particle surface flux through an
+identity placed at the outer face, so no index is computed by hand.
 """
 import numpy as np
 from scipy.sparse import eye_array
-from pymrm import (construct_boundary_value_matrices, construct_convflux_upwind,
-                   construct_div, construct_grad, update_array_indices, NumJac, newton)
+from pymrm import (construct_convflux_upwind, construct_div, construct_grad,
+                   update_array_indices, NumJac, newton)
 
 
 def packed_bed(n_z=200, n_r=40, alpha=0.5, phi=2.0, biot=(5.0, 10.0), delta=(1.0, 0.5),
@@ -31,16 +32,17 @@ def packed_bed(n_z=200, n_r=40, alpha=0.5, phi=2.0, biot=(5.0, 10.0), delta=(1.0
     bc_p = ({"a": 1, "b": 0, "d": 0}, {"a": 1, "b": bi / de, "d": bi / de})
     grad, _, grad_b = construct_grad(shape_p, r_f, bc=bc_p, axis=1, shapes_d=(None, shape_b))
     div_r = construct_div(shape_p, r_f, nu=2, axis=1)     # sphere
-    surf, surf_b = construct_boundary_value_matrices(     # c_s = surf c_p + surf_b c_b
-        shape_p, r_f, bc=bc_p[1], axis=1, bound_id=1, shape_d=shape_b)
-    d_f = np.broadcast_to(de, (n_z, n_r + 1, m)).reshape(-1, 1)
-    film = 3 * alpha * np.broadcast_to(bi, shape_b).reshape(-1, 1)
+    shape_f = (n_z, n_r + 1, m)                            # radial faces of the particles
+    flux, flux_b = -grad.multiply(np.broadcast_to(de, shape_f).reshape(-1, 1)), \
+        -grad_b.multiply(np.broadcast_to(de, shape_f).reshape(-1, 1))   # -delta dc/dr
+    outer = update_array_indices(eye_array(n_z * m), (shape_b, shape_b), (shape_b, shape_f),
+                                 offset=(None, (0, n_r, 0)))   # selects the face r = 1
 
-    # particle: div(-delta grad c_p); bulk: dc_b/dz + 3 alpha Bi (c_b - c_s)
-    lin = (place(div_r @ -(grad.multiply(d_f)), shape_p, shape_p, at_p, at_p)
-           + place(div_r @ -(grad_b.multiply(d_f)), shape_p, shape_b, at_p, at_b)
-           + place(div_z @ conv + (eye_array(n_z * m) - surf_b).multiply(film), shape_b, shape_b, at_b, at_b)
-           + place(-surf.multiply(film), shape_b, shape_p, at_b, at_p)).tocsc()
+    # particle: div(-delta grad c_p); bulk: dc_b/dz = -3 alpha (-delta dc/dr) at r = 1
+    lin = (place(div_r @ flux, shape_p, shape_p, at_p, at_p)
+           + place(div_r @ flux_b, shape_p, shape_b, at_p, at_b)
+           + place(div_z @ conv - 3 * alpha * outer @ flux_b, shape_b, shape_b, at_b, at_b)
+           + place(-3 * alpha * outer @ flux, shape_b, shape_p, at_b, at_p)).tocsc()
     g_0 = np.zeros(shape)
     g_0[:, n_r:] = (div_z @ conv_bc).toarray().reshape(shape_b)
 
