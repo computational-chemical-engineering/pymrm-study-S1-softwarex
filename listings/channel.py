@@ -5,17 +5,17 @@ j >= 1 the fluid cells: the fluid sees the wall rate as a flux condition, and c_
 value of the fluid for that flux. With wall="cell", the rate is evaluated at the cell next to
 the wall (the first, first-order version of the example).
 
-The extensions use the same model: a TVD limiter in x as a deferred correction (the
-correction to the upwind flux enters the residual, the Jacobian stays the upwind one), and the
-start-up from a clean channel by implicit Euler steps with two inner iterations per step. The
-steady TVD state is the long-time limit of the start-up.
+The extensions use the same model: a TVD limiter in x, whose fluxes and exact Jacobian come
+from ConvFluxTVD, so the steady TVD state is a Newton solve, and the start-up from a clean
+channel by implicit Euler steps with two inner iterations per step. The long-time limit of the
+start-up is a second route to the steady state.
 """
 import numpy as np
 from scipy.sparse import diags_array, eye_array
 from scipy.sparse.linalg import spsolve
 from pymrm import (construct_boundary_value_matrices, construct_convflux_upwind, construct_div,
                    construct_grad, generate_grid, interp_cntr_to_stagg_tvd, update_array_indices,
-                   NumJac, newton)
+                   ConvFluxTVD, NumJac, newton)
 
 L, H, D, u_max, k_s, K = 4.0, 1.0, 0.1, 1.0, 0.4, 2.0
 OUTLET = {"outflow": True}                                  # pure convection along x: no outlet condition
@@ -47,7 +47,11 @@ def channel_model(n_x, n_y, wall="unknown", limiter=None):
                                      axis=1, shapes_d=(shape_w, None))
     div_x = construct_div(shape_f, x_f, nu=0, axis=0)
     div_y = construct_div(shape_f, y_f, nu=0, axis=1)
-    lin = place(div_x @ conv - D * (div_y @ grad), shape_f, shape_f, at_f, at_f)
+    if limiter is None:                                     # upwind in x: part of the linear operator
+        lin = place(div_x @ conv - D * (div_y @ grad), shape_f, shape_f, at_f, at_f)
+    else:                                                   # TVD in x: fluxes and Jacobian per call
+        tvd = ConvFluxTVD(shape_f, x_f, x_c, bc=bc_x, tvd_limiter=limiter, axis=0)
+        lin = place(-D * (div_y @ grad), shape_f, shape_f, at_f, at_f)
     rate_to_c = place(-D * (div_y @ grad_r), shape_f, shape_w, at_f, at_w)
     if wall == "unknown":
         # wall rows: c_w - (c_s c_fluid + c_s_r r(c_w)) = 0
@@ -58,7 +62,8 @@ def channel_model(n_x, n_y, wall="unknown", limiter=None):
         rate_to_c = rate_to_c + place(-c_s_r, shape_w, shape_w, at_w, at_w)
     lin, rate_to_c = lin.tocsc(), rate_to_c.tocsc()
     g_0 = np.zeros(shape)
-    g_0[:, n_w:] = (div_x @ conv_bc).toarray().reshape(shape_f)
+    if limiter is None:                                     # the TVD fluxes contain the inlet value
+        g_0[:, n_w:] = (div_x @ conv_bc).toarray().reshape(shape_f)
 
     def rate(c):                                             # r(c) at j = 0, zero elsewhere
         r = np.zeros_like(c)
@@ -71,10 +76,12 @@ def channel_model(n_x, n_y, wall="unknown", limiter=None):
         c = np.reshape(c, shape)
         f, jac_r = numjac(rate, c)
         g = (lin @ c.ravel() + g_0.ravel() + rate_to_c @ f.ravel()).reshape(shape)
-        if limiter is not None:                              # TVD in x as a deferred correction
-            _, dc_f = interp_cntr_to_stagg_tvd(c[:, n_w:], x_f, x_c, bc_x, v, limiter, axis=0)
-            g[:, n_w:] += (div_x @ (v * dc_f).reshape(-1)).reshape(shape_f)
-        return g.ravel(), lin + rate_to_c @ jac_r
+        jac = lin + rate_to_c @ jac_r
+        if limiter is not None:
+            flux, jac_flux = tvd(c[:, n_w:], v)
+            g[:, n_w:] += (div_x @ flux.ravel()).reshape(shape_f)
+            jac = jac + place(div_x @ jac_flux, shape_f, shape_f, at_f, at_f)
+        return g.ravel(), jac.tocsc()
 
     grid = dict(x_f=x_f, x_c=x_c, y_f=y_f, y_c=y_c, u=u, v=v, bc_x=bc_x, limiter=limiter)
     return model, shape, n_w, grid
@@ -82,7 +89,8 @@ def channel_model(n_x, n_y, wall="unknown", limiter=None):
 
 def channel(n_x, n_y, wall="unknown", limiter=None):
     model, shape, n_w, grid = channel_model(n_x, n_y, wall, limiter)
-    sol = newton(model, np.ones(shape), tol=1e-12, maxfev=200, solver="spsolve")
+    damping = {} if limiter is None else {"damping": "monotone"}   # see pymrm pitfalls P10
+    sol = newton(model, np.ones(shape), tol=1e-12, maxfev=200, solver="spsolve", **damping)
     c_fluid = sol.x.reshape(shape)[:, n_w:, 0]
     return sol, model, c_fluid, grid
 
