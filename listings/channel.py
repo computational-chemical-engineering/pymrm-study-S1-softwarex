@@ -96,7 +96,7 @@ def channel(n_x, n_y, wall="unknown", limiter=None):
 
 
 def startup(n_x, n_y, dt, n_steps, limiter=None, n_inner=2):
-    """Start-up from a clean channel (c = 0) with the inlet at c = 1: implicit Euler steps."""
+    """Start-up from an initially solute-free channel (c = 0) with the inlet at c = 1: implicit Euler steps."""
     model, shape, n_w, grid = channel_model(n_x, n_y, "unknown", limiter)
     hold = np.zeros(shape)
     hold[:, n_w:] = 1.0 / dt                                 # accumulation in the fluid rows only
