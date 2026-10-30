@@ -54,7 +54,7 @@ def channel_model(n_x, n_y, rate_at="wall", limiter=None):
         lin = place(div_x @ conv - D * (div_y @ grad), "fluid", "fluid")
     else:                                                   # TVD in x: fluxes and Jacobian per call
         tvd = ConvFluxTVD(shape_f, x_f, x_c, bc=bc_x, tvd_limiter=limiter, axis=0)
-        div_tvd = place(div_x, "fluid", None)               # x faces to fluid rows
+        div_x_fluid = place(div_x, "fluid", None)           # x faces to fluid rows
         lin = place(-D * (div_y @ grad), "fluid", "fluid")
     rate_to_c = place(-D * (div_y @ grad_r), "fluid", "wall")
     if rate_at == "wall":
@@ -82,8 +82,8 @@ def channel_model(n_x, n_y, rate_at="wall", limiter=None):
         jac = lin + rate_to_c @ jac_r
         if limiter is not None:
             flux, jac_flux = tvd(layout.view(c, "fluid"), v)
-            g = g + div_tvd @ flux.ravel()
-            jac = jac + div_tvd @ place(jac_flux, None, "fluid")
+            g = g + div_x_fluid @ flux.ravel()
+            jac = jac + div_x_fluid @ place(jac_flux, None, "fluid")
         return g, jac.tocsc()
 
     grid = dict(x_f=x_f, x_c=x_c, y_f=y_f, y_c=y_c, u=u, v=v, bc_x=bc_x, limiter=limiter)
