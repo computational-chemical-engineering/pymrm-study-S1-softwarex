@@ -45,8 +45,8 @@ def packed_bed(n_z=200, n_r=40, alpha=0.5, phi=2.0, biot=(5.0, 10.0), delta=(1.0
 
     def rate(c):
         c_A, c_B = c[..., 0], c[..., 1]
-        rho = phi**2 * c_A if linear else phi**2 * c_A / (1 + K_A * c_A + K_B * c_B) ** 2
-        r = np.stack([rho, -rho], axis=-1)                 # consumption of A, production of B
+        f = c_A if linear else c_A / (1 + K_A * c_A + K_B * c_B) ** 2
+        r = phi**2 * np.stack([f, -f], axis=-1)            # consumption of A, production of B
         layout.view(r, "bulk")[...] = 0.0                  # no reaction in the bulk
         return r
 
@@ -54,8 +54,8 @@ def packed_bed(n_z=200, n_r=40, alpha=0.5, phi=2.0, biot=(5.0, 10.0), delta=(1.0
 
     def model(c):
         c = np.reshape(c, shape)
-        f, jac_r = numjac(rate, c)
-        return lin @ c.ravel() + g_0.ravel() + f.ravel(), lin + jac_r
+        r, jac_r = numjac(rate, c)
+        return lin @ c.ravel() + g_0.ravel() + r.ravel(), lin + jac_r
 
     c_0 = np.zeros(shape)
     c_0[..., 0] = 1.0

@@ -77,8 +77,8 @@ def channel_model(n_x, n_y, rate_at="wall", limiter=None):
 
     def model(c):
         c = np.reshape(c, shape)
-        f, jac_r = numjac(rate, c)
-        g = lin @ c.ravel() + g_0.ravel() + rate_to_c @ f.ravel()
+        r, jac_r = numjac(rate, c)
+        g = lin @ c.ravel() + g_0.ravel() + rate_to_c @ r.ravel()
         jac = lin + rate_to_c @ jac_r
         if limiter is not None:
             flux, jac_flux = tvd(layout.view(c, "fluid"), v)
