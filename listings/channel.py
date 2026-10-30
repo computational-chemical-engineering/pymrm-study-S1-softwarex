@@ -63,7 +63,6 @@ def channel_model(n_x, n_y, rate_at="wall", limiter=None):
             shape_f, y_f, y_c, bc=bc_wall, axis=1, bound_id=0, shape_d=shape_w)
         lin = lin + place(eye_array(n_x), "wall", "wall") + place(-c_s, "wall", "fluid")
         rate_to_c = rate_to_c + place(-c_s_r, "wall", "wall")
-    lin, rate_to_c = lin.tocsc(), rate_to_c.tocsc()
     g_0 = np.zeros(shape)
     if limiter is None:                                     # the TVD fluxes contain the inlet value
         layout.put(g_0, "fluid", (div_x @ conv_bc).toarray())
@@ -84,7 +83,7 @@ def channel_model(n_x, n_y, rate_at="wall", limiter=None):
             flux, jac_flux = tvd(layout.view(c, "fluid"), v)
             g = g + div_x_fluid @ flux.ravel()
             jac = jac + div_x_fluid @ place(jac_flux, None, "fluid")
-        return g, jac.tocsc()
+        return g, jac
 
     grid = dict(x_f=x_f, x_c=x_c, y_f=y_f, y_c=y_c, u=u, v=v, bc_x=bc_x, limiter=limiter)
     return model, layout, grid

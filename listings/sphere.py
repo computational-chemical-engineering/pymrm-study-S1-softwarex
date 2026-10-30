@@ -1,4 +1,4 @@
-"""Example 1: steady diffusion with first-order reaction in a spherical catalyst particle."""
+"""Example 2: steady diffusion with first-order reaction in a spherical catalyst particle."""
 import numpy as np
 from scipy.sparse import eye_array
 from scipy.sparse.linalg import spsolve
