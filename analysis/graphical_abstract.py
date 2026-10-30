@@ -22,7 +22,7 @@ sys.path.insert(0, "listings")
 from channel import H, L, channel            # noqa: E402
 from packed_bed import packed_bed            # noqa: E402
 
-PAPER_VERSION = "3.1.0"
+PAPER_VERSION = "3.2.0"
 assert pymrm.__version__ == PAPER_VERSION, f"run with pymrm=={PAPER_VERSION}, found {pymrm.__version__}"
 
 macros = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{(.*)\}", Path("paper/numbers.tex").read_text()))
