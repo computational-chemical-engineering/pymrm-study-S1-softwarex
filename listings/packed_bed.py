@@ -7,8 +7,8 @@ through a selection of the outer face, so no index is computed by hand.
 
 packed_bed is the steady catalytic bed, with the rate phi^2 c / (1 + K c) of Example 2.
 breakthrough is the same column with an adsorbing particle, started clean with c = 1 at the
-inlet and integrated by implicit Euler steps; the holdup c + q(c) is the local term that NumJac
-differentiates.
+inlet and integrated by implicit Euler steps; the accumulated amount c + q(c) is the local term that
+NumJac differentiates.
 """
 import numpy as np
 from pymrm import (construct_convflux_upwind, construct_div, construct_grad,
@@ -75,22 +75,23 @@ def breakthrough(n_z=100, n_r=20, dt=0.02, t_end=15.0, alpha=0.5, gamma=1.0, bio
     layout, lin, g_0, *_ = bed_operators(n_z, n_r, alpha, biot)
     shape = layout.shape
 
-    def holdup(c):                                         # amount per unit volume of a cell
+    def accumulation(c):                                   # amount per unit volume of a cell
         c_p, c_b = layout.view(c, "particle"), layout.view(c, "bulk")
-        h = np.empty_like(c)
-        layout.put(h, "particle", gamma * (c_p + a * c_p / (1 + b * c_p)))   # gamma (c + q)
-        layout.put(h, "bulk", c_b)
-        return h
+        accum = np.empty_like(c)
+        layout.put(accum, "particle", gamma * (c_p + a * c_p / (1 + b * c_p)))  # gamma (c + q)
+        layout.put(accum, "bulk", c_b)
+        return accum
 
     numjac = NumJac(shape)
     c, c_out, its = np.zeros(shape), [], []
     for _ in range(round(t_end / dt)):
-        h_old = holdup(c)
+        accum_old = accumulation(c)
 
         def model(c):                                      # one implicit Euler step
             c = np.reshape(c, shape)
-            h, jac_h = numjac(holdup, c)
-            return (h - h_old).ravel() / dt + lin @ c.ravel() + g_0.ravel(), jac_h / dt + lin
+            accum, jac_accum = numjac(accumulation, c)
+            g = (accum - accum_old).ravel() / dt + lin @ c.ravel() + g_0.ravel()
+            return g, jac_accum / dt + lin
 
         sol = newton(model, c, tol=1e-12, maxfev=20, solver="spsolve")
         assert sol.success
