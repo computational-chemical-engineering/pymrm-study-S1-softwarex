@@ -76,8 +76,10 @@ def breakthrough(n_z=100, n_r=20, dt=0.02, t_end=15.0, alpha=0.5, gamma=1.0, bio
     shape = layout.shape
 
     def holdup(c):                                         # amount per unit volume of a cell
-        h = gamma * (c + a * c / (1 + b * c))
-        layout.put(h, "bulk", layout.view(c, "bulk"))
+        c_p, c_b = layout.view(c, "particle"), layout.view(c, "bulk")
+        h = np.empty_like(c)
+        layout.put(h, "particle", gamma * (c_p + a * c_p / (1 + b * c_p)))   # gamma (c + q)
+        layout.put(h, "bulk", c_b)
         return h
 
     numjac = NumJac(shape)
