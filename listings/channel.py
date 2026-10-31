@@ -56,29 +56,24 @@ def channel_model(n_x, n_y, rate_at="wall", limiter=None):
         tvd = ConvFluxTVD(shape_f, x_f, x_c, bc=bc_x, tvd_limiter=limiter, axis=0)
         div_x_fluid = place(div_x, "fluid", None)           # x faces to fluid rows
         lin = place(-D * (div_y @ grad), "fluid", "fluid")
-    rate_to_c = place(-D * (div_y @ grad_r), "fluid", "wall")
+    rate_to_c = place(-D * (div_y @ grad_r), "fluid", None)   # wall rates to fluid rows
     if rate_at == "wall":
         # wall rows: c_w - (c_s c_fluid + c_s_r r(c_w)) = 0
         c_s, c_s_r = construct_boundary_value_matrices(
             shape_f, y_f, y_c, bc=bc_wall, axis=1, bound_id=0, shape_d=shape_w)
         lin = lin + place(eye_array(n_x), "wall", "wall") + place(-c_s, "wall", "fluid")
-        rate_to_c = rate_to_c + place(-c_s_r, "wall", "wall")
+        rate_to_c = rate_to_c + place(-c_s_r, "wall", None)
     g_0 = np.zeros(shape)
     if limiter is None:                                     # the TVD fluxes contain the inlet value
         layout.put(g_0, "fluid", (div_x @ conv_bc).toarray())
 
-    def rate(c):                                             # r(c) at the wall, zero elsewhere
-        r = np.zeros_like(c)
-        layout.put(r, "wall", wall_rate(layout.view(c, "wall")))
-        return r
-
-    numjac = NumJac(shape)                                   # 1x1 blocks: a diagonal
+    numjac = NumJac(shape_w)                                 # 1x1 blocks: a diagonal
 
     def model(c):
         c = np.reshape(c, shape)
-        r, jac_r = numjac(rate, c)
+        r, jac_r = numjac(wall_rate, layout.view(c, "wall"))    # on the wall part only
         g = lin @ c.ravel() + g_0.ravel() + rate_to_c @ r.ravel()
-        jac = lin + rate_to_c @ jac_r
+        jac = lin + rate_to_c @ place(jac_r, None, "wall")
         if limiter is not None:
             flux, jac_flux = tvd(layout.view(c, "fluid"), v)
             g = g + div_x_fluid @ flux.ravel()
