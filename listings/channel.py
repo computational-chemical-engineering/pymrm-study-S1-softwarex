@@ -7,14 +7,11 @@ rate_at="cell", the rate is evaluated at the cell next to the wall (the first, f
 version of the example). A BlockLayout names the parts of the field: "wall" and "fluid", where
 with rate_at="cell" "wall" is the first fluid row.
 
-The extensions use the same model: a TVD limiter in x, whose fluxes and exact Jacobian come
-from ConvFluxTVD, so the steady TVD state is a Newton solve, and the start-up from a clean
-channel by implicit Euler steps with two inner iterations per step. The long-time limit of the
-start-up is a second route to the steady state.
+The extension uses the same model with a TVD limiter in x, whose fluxes and exact Jacobian
+come from ConvFluxTVD, so the steady TVD state is a Newton solve.
 """
 import numpy as np
-from scipy.sparse import diags_array, eye_array
-from scipy.sparse.linalg import spsolve
+from scipy.sparse import eye_array
 from pymrm import (construct_boundary_value_matrices, construct_convflux_upwind, construct_div,
                    construct_grad, generate_grid, interp_cntr_to_stagg_tvd, BlockLayout,
                    ConvFluxTVD, NumJac, newton)
@@ -89,25 +86,6 @@ def channel(n_x, n_y, rate_at="wall", limiter=None):
     sol = newton(model, np.ones(layout.shape), tol=1e-12, maxfev=200, solver="spsolve")
     c_fluid = layout.view(sol.x, "fluid")[..., 0]
     return sol, model, c_fluid, grid
-
-
-def startup(n_x, n_y, dt, n_steps, limiter=None, n_inner=2):
-    """Start-up from an initially solute-free channel (c = 0) with the inlet at c = 1: implicit Euler steps."""
-    model, layout, grid = channel_model(n_x, n_y, "wall", limiter)
-    hold = np.zeros(layout.size)
-    layout.view(hold, "fluid")[...] = 1.0 / dt               # accumulation in the fluid rows only
-    acc = diags_array(hold, format="csc")
-
-    c, conversions, c_range = np.zeros(layout.size), [], [0.0, 0.0]
-    for _ in range(n_steps):
-        c_old = c.copy()
-        for _ in range(n_inner):                             # inner iterations of one step
-            g, jac = model(c)
-            c = c - spsolve(jac + acc, g + acc @ (c - c_old))
-        c_fluid = layout.view(c, "fluid")[..., 0]
-        conversions.append(conversion(grid, c_fluid))
-        c_range = [min(c_range[0], c_fluid.min()), max(c_range[1], c_fluid.max())]
-    return dict(conversion=np.array(conversions), c=c_fluid, grid=grid, model=model, x=c, range=c_range)
 
 
 def conversion(grid, c_fluid):
