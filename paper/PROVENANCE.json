@@ -1,7 +1,16 @@
 {
-  "commit": "3d9b971af06b9e67fe829b54941be3b7f60cfddc",
+  "commit": "e173de010f0bf3d2e090955f27e1e8b528305274",
   "dirty": false,
   "pymrm_version": "3.4.0",
   "host": "SMM-TR09",
-  "date": "2026-11-05T09:04:10+00:00"
+  "cpu": "AMD Ryzen Threadripper 2950X 16-Core Processor",
+  "python": "3.13.5",
+  "libraries": {
+    "pymrm": "3.4.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "numba": "0.68.1",
+    "matplotlib": "3.11.2"
+  },
+  "date": "2026-11-05T23:19:54+00:00"
 }
