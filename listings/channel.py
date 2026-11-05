@@ -89,8 +89,9 @@ def channel(n_x, n_y, rate_at="wall", limiter=None):
 
 
 def conversion(grid, c_fluid):
-    """1 - outlet flow / inlet flow, with the outlet value from the face (pitfalls P8): the
-    upwind face value is the last cell value, a TVD face value is not."""
+    """1 - outlet flow / inlet flow, with the outlet value from the face (pitfalls P8). At a pure
+    outflow boundary the face value is the last cell value, for upwind and TVD alike; it
+    approximates the outlet value to second order."""
     c_f, _ = interp_cntr_to_stagg_tvd(c_fluid[..., None], grid["x_f"], grid["x_c"], grid["bc_x"], grid["v"],
                                       grid["limiter"], axis=0)
     dy = np.diff(grid["y_f"])
