@@ -26,7 +26,7 @@ PAPER_VERSION = "3.4.0"
 assert pymrm.__version__ == PAPER_VERSION, f"run with pymrm=={PAPER_VERSION}, found {pymrm.__version__}"
 
 macros = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{(.*)\}", Path("paper/numbers.tex").read_text()))
-order_y = macros["exThreeWallOrderY"]
+order_y = macros["exChannelWallOrderY"]
 
 plt.rcParams.update({"font.size": 10, "font.family": "sans-serif", "savefig.dpi": 300})
 C = ["#2a6fbb", "#5e9f58", "#c0603a", "#7c5ea6"]

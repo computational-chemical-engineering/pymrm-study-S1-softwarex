@@ -37,7 +37,7 @@ def channel_model(n_x, n_y, rate_at="wall", limiter=None):
     u = u_max * (2 * y_c / H - (y_c / H) ** 2)              # 0 at the wall, u_max at y = H
     v = np.broadcast_to(u[None, :, None], (n_x + 1, n_y, 1))
 
-    # x: inlet c = 1, zero-gradient outlet; y = H: symmetry.
+    # x: inlet c = 1, pure outflow outlet; y = H: symmetry.
     # y = 0 (outward normal -y): D dc/dy = r, that is dc/dn = -r/D, with r an external field
     bc_x = ({"a": 0, "b": 1, "d": 1}, OUTLET)
     conv, conv_bc = construct_convflux_upwind(shape_f, x_f, x_c, bc=bc_x, v=v, axis=0)

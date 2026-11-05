@@ -34,7 +34,7 @@ def bed_operators(n_z, n_r, alpha, biot):
     faces = BlockLayout({"inner": shape_p, "outer": shape_b}, axis=1)
     outer = faces.pick("outer")                            # selects the face r = 1
 
-    # particle: div(-grad c_p); bulk: dc_b/dz = -3 alpha (-dc/dr) at r = 1
+    # particle: div(-grad c_p); bulk: dc_b/dz = 3 alpha (-dc/dr) at r = 1
     place = layout.place
     lin = (place(div_r @ flux, "particle", "particle")
            + place(div_r @ flux_b, "particle", "bulk")
@@ -70,7 +70,7 @@ def breakthrough(n_z=100, n_r=20, dt=0.02, t_end=15.0, alpha=0.5, gamma=1.0, bio
     """Outlet concentration after a step c = 1 at the inlet of a clean column.
 
     Particle: gamma d(c + q)/dt = div(grad c) with q = a c / (1 + b c) (linear for b = 0);
-    bulk: dc_b/dt + dc_b/dz = -3 alpha (-dc/dr) at r = 1.
+    bulk: dc_b/dt + dc_b/dz = 3 alpha (-dc/dr) at r = 1.
     """
     layout, lin, g_0, *_ = bed_operators(n_z, n_r, alpha, biot)
     shape = layout.shape

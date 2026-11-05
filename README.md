@@ -1,40 +1,51 @@
 # Examples and checks for the PyMRM software paper
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23079497.svg)](https://doi.org/10.5281/zenodo.23079497)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23079496.svg)](https://doi.org/10.5281/zenodo.23079496)
 
 This repository reproduces every figure and every quoted number of the paper
 
 > E.A.J.F. Peters, M. van Sint Annaland, *PyMRM: composing multiphase reactor models from sparse
-> operators* (in preparation for SoftwareX).
+> operators* (submitted to SoftwareX).
 
 It is kept apart from the [PyMRM repository](https://github.com/computational-chemical-engineering/pymrm)
-on purpose: the paper describes one released version, and this notebook is pinned to it, while
-PyMRM itself moves on.
+on purpose: the paper describes one released version, PyMRM 3.4.0, and this notebook is pinned to
+it, while PyMRM itself moves on.
 
 ## Contents
 
 | Path | What |
 |---|---|
 | `pymrm_softwarex_examples.ipynb` | The four examples of the paper with their checks, the architecture and NumJac figures, and the generator of `paper/numbers.tex` |
-| `listings/counter_diffusion.py` | The code listing printed in the paper (Section "Sample code snippets analysis"); the notebook runs this file and compares it with Example 2 |
+| `listings/counter_diffusion.py` | Example 1, counter-diffusion; printed in full as Listing 1 |
+| `listings/sphere.py` | Example 2, diffusion and reaction in a catalyst particle |
+| `listings/packed_bed.py` | Example 3, the packed bed of resolved particles, catalytic and adsorbing; excerpts are printed in Section 3.3 |
+| `listings/channel.py` | Example 4, the channel with a catalytic wall, with upwind or TVD convection; excerpts are printed in Section 3.4 |
+| `analysis/graphical_abstract.py` | The graphical abstract, from the listings and `paper/numbers.tex` |
+| `analysis/provenance.py` | Writes `paper/PROVENANCE.json`: commit, clean or dirty tree, CPU, Python and library versions, date |
 | `paper/figures/` | The figures of the paper (generated) |
 | `paper/numbers.tex` | Every quoted result as a LaTeX macro (generated) |
-| `analysis/provenance.py` | Writes `paper/PROVENANCE.json` (commit, PyMRM version, host, date) |
+| `requirements.txt`, `requirements-lock.txt` | The pinned PyMRM version, and the complete environment that produced `paper/` |
+
+The verbatim excerpts in the paper are exact lines of the files in `listings/`.
 
 ## How to run
 
     python3 -m venv .venv && . .venv/bin/activate
-    pip install -r requirements.txt
-    make paper          # executes the notebook; about one minute on a desktop computer
+    pip install -r requirements.txt     # or requirements-lock.txt for the exact environment
+    make paper                          # executes the notebook; a few minutes on a desktop computer
+    make abstract                       # the graphical abstract
 
 The notebook stops if the installed PyMRM is not the version in `requirements.txt`. Every
 example ends with assertions on its checks (Jacobian against finite differences, backward error,
-observed orders, exact limits), so a successful run is itself a test.
+observed orders, exact limits), so a successful run is itself a test. Timings are medians of
+five runs and depend on the machine; `paper/PROVENANCE.json` records the one used for the paper.
 
 ## Citation
 
-Version 1.0.0 is archived on Zenodo: https://doi.org/10.5281/zenodo.23079497. Please cite it
-together with the paper.
+Every release is archived on Zenodo. The DOI
+[10.5281/zenodo.23079496](https://doi.org/10.5281/zenodo.23079496) always resolves to the latest
+version; version 1.1.0 is the one that reproduces the submitted paper. Please cite it together
+with the paper.
 
 ## Licence
 

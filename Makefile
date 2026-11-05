@@ -2,8 +2,8 @@ PYTHON ?= python3
 
 .PHONY: paper provenance abstract clean
 
-# Execute the notebook: writes paper/figures/*.pdf and paper/numbers.tex, and checks that the
-# code listing in listings/ (printed verbatim in the paper) reproduces Example 2. The provenance
+# Execute the notebook: writes paper/figures/*.pdf and paper/numbers.tex. The notebook runs the
+# programs in listings/, from which the paper prints Listing 1 and the excerpts of Section 3. The provenance
 # is written first, so that it records the tree the outputs come from, not the executed notebook.
 paper: provenance
 	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace \
